@@ -65,7 +65,8 @@ html, body {
     background: var(--bg) !important;
 }
 .block-container {
-    max-width: 1480px;
+    max-width: 1200px !important; /* Membatasi lebar agar tidak melar di layar besar */
+    margin: 0 auto !important;    /* Memaksa kontainer berada tepat di tengah */
     padding: 1.1rem clamp(0.75rem, 3vw, 2.5rem) 3rem;
     position: relative;
     z-index: 0;
@@ -97,10 +98,16 @@ hr { border-color: var(--border) !important; }
 /* =====================================================
    HORIZONTAL NAVIGATION OVERRIDE (GRID LAYOUT)
 ===================================================== */
-/* 1. Menjebol batasan lebar dari parent container Streamlit */
+/* 1. Menjebol batasan lebar dari parent container Streamlit & Sticky Nav */
 div[data-testid="stRadio"] {
     width: 100% !important;
     max-width: 100% !important;
+    position: sticky !important;
+    top: 0 !important;
+    padding-top: 15px !important;
+    padding-bottom: 15px !important;
+    background-color: var(--bg) !important;
+    z-index: 9990 !important;
 }
 
 div[data-testid="stRadio"] > div {
@@ -480,8 +487,9 @@ div[data-testid="stHorizontalBlock"]:has(.method-card) > div[data-testid="column
         display: flex !important;
         justify-content: flex-end !important;
         margin: -54px 0 8px auto !important;
-        position: relative !important;
-        z-index: 2 !important;
+        position: sticky !important;
+        top: 15px !important;
+        z-index: 9990 !important;
     }
 
     div[data-baseweb="popover"] {
@@ -660,6 +668,9 @@ div[data-testid="stHorizontalBlock"]:has(.method-card) > div[data-testid="column
 
     [data-testid="stPopover"] {
         margin-top: -48px !important;
+        position: sticky !important;
+        top: 15px !important;
+        z-index: 9990 !important;
     }
 
     .brand { font-size: 1.5rem !important; }
@@ -1198,3 +1209,81 @@ elif page == "Metodologi Sistem":
         f'<div class="pipeline-grid">{"".join(pipeline_cards)}</div>',
         unsafe_allow_html=True,
     )
+
+# =========================================================
+# 7. FOOTER CREATORS
+# =========================================================
+def get_base64_image(image_name):
+    try:
+        img_path = Path(__file__).with_name(image_name)
+        img_data = base64.b64encode(img_path.read_bytes()).decode("ascii")
+        return f"data:image/png;base64,{img_data}"
+    except FileNotFoundError:
+        return ""
+
+img_b = get_base64_image("b.jpg")
+img_c = get_base64_image("c.jpeg")
+
+# Fallback ke emoji jika gambar b.png atau c.png belum ada
+html_b = f'<img class="footer-img" src="{img_b}">' if img_b else '<span style="font-size:1.5rem; margin-right:5px;">👩🏻‍💻</span>'
+html_c = f'<img class="footer-img" src="{img_c}">' if img_c else '<span style="font-size:1.5rem; margin-right:5px;">👩🏻‍💻</span>'
+
+st.markdown(f"""
+<style>
+.footer-container {{
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(90deg, var(--navy-3), var(--navy), var(--navy-3));
+    border-top: 3px solid var(--yellow);
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    z-index: 99999;
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.3);
+}}
+.footer-item {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+}}
+.footer-item:hover {{
+    transform: translateY(-2px);
+}}
+.footer-item span {{
+    color: var(--text-main);
+    transition: color 0.2s ease;
+}}
+.footer-item:hover span {{
+    color: var(--yellow); /* Teks berubah kuning saat di-hover */
+}}
+.footer-img {{
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--yellow);
+    box-shadow: 0 0 10px rgba(244, 197, 66, 0.4);
+}}
+/* Menambah padding bawah agar konten tidak tertutup footer */
+.block-container {{
+    padding-bottom: 90px !important;
+}}
+</style>
+<div class="footer-container">
+    <div class="footer-item">
+        {html_b}
+        <span>Rania Zamrizq</span>
+    </div>
+    <div class="footer-item">
+        {html_c}
+        <span>Sekar Novica Azkarani</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
